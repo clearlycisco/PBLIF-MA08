@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIGMA - Sistem Informasi Agenda Mahasiswa</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- CONTROL RADIO UNTUK NAVIGASI TAB -->
+  <input type="radio" name="main-nav" id="nav-login" class="nav-radio" checked>
+  <input type="radio" name="main-nav" id="nav-dash" class="nav-radio">
+  <input type="radio" name="main-nav" id="nav-anggota" class="nav-radio">
+  <input type="radio" name="main-nav" id="nav-kegiatan" class="nav-radio">
+  <input type="radio" name="main-nav" id="nav-peserta" class="nav-radio">
+  <input type="radio" name="main-nav" id="nav-laporan" class="nav-radio">
+
+  <!-- CONTROL CHECKBOX UNTUK POP-UP MODAL TAMBAH & EDIT -->
+  <input type="checkbox" id="toggle-modal-kategori" class="modal-checkbox">
+  <input type="checkbox" id="toggle-modal-edit-kategori" class="modal-checkbox">
+  <input type="checkbox" id="toggle-modal-anggota" class="modal-checkbox">
+  <input type="checkbox" id="toggle-modal-edit-anggota" class="modal-checkbox">
+  <input type="checkbox" id="toggle-modal-kegiatan" class="modal-checkbox">
+  <input type="checkbox" id="toggle-modal-edit-kegiatan" class="modal-checkbox">
+  <input type="checkbox" id="toggle-modal-peserta" class="modal-checkbox">
+  <input type="checkbox" id="toggle-modal-edit-peserta" class="modal-checkbox">
+
+  <!-- 1. HALAMAN LOGIN -->
+  <div id="page-login">
+    <div class="login-card">
+      <div class="login-header">
+        <h1>SIGMA</h1>
+        <p>Sistem Informasi Agenda Mahasiswa</p>
+      </div>
+      <form id="form-login">
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label for="login-username">Username</label>
+          <input type="text" id="login-username" required placeholder="Masukkan username">
+        </div>
+        <div class="form-group" style="margin-bottom: 24px;">
+          <label for="login-password">Kata Sandi</label>
+          <input type="password" id="login-password" required placeholder="Masukkan kata sandi...">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; box-sizing: border-box;">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. LAYOUT UTAMA APLIKASI -->
+  <div id="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">SIGMA</div>
+      <div class="menu-list">
+        <label for="nav-dash" class="menu-item item-dash">Dashboard</label>
+        <label for="nav-anggota" class="menu-item item-anggota pengurus-only">Anggota</label>
+        <label for="nav-kegiatan" class="menu-item item-kegiatan">Agenda Kegiatan</label>
+        <label for="nav-peserta" class="menu-item item-peserta">Peserta Kegiatan</label>
+        <label for="nav-laporan" class="menu-item item-laporan pengurus-only">Laporan &amp; Rekap</label>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-title">Sistem Informasi Agenda Mahasiswa</div>
+        <div class="topbar-user">
+          <div class="user-avatar" id="topbar-user-avatar">A</div>
+          <span id="topbar-user-name">Admin</span>
+          <span class="badge role-badge" id="topbar-user-role">Pengurus</span>
+          <button type="button" id="btn-logout" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; margin-left: 6px;">Keluar</button>
+        </div>
+      </header>
+
+      <div class="content-wrapper">
+        <!-- TAB 1: DASHBOARD -->
+        <section id="page-dashboard" class="page-content">
+          <div style="margin-bottom: 24px;">
+            <h1 class="page-title">Ringkasan Sistem</h1>
+            <span class="page-subtitle">Pantau data aktivitas, kalender agenda, dan data anggota organisasi.</span>
+          </div>
+
+          <div class="card-row">
+            <div class="card card-kegiatan">
+              <span class="card-title">Total Agenda Kegiatan</span>
+              <span class="card-value" id="stat-total-kegiatan">0</span>
+            </div>
+            <div class="card card-anggota">
+              <span class="card-title">Total Anggota</span>
+              <span class="card-value" id="stat-total-anggota">0</span>
+            </div>
+            <div class="card card-peserta">
+              <span class="card-title">Total Peserta Terdaftar</span>
+              <span class="card-value" id="stat-total-peserta">0</span>
+            </div>
+            <div class="card card-bulan-ini">
+              <span class="card-title">Kegiatan Bulan Ini</span>
+              <span class="card-value" id="stat-kegiatan-bulan-ini">0</span>
+              <span class="card-meta" id="stat-bulan-ini-label">Desember 2026</span>
+            </div>
+          </div>
+
+          <!-- KALENDER AGENDA -->
+          <div class="calendar-container">
+            <div class="calendar-header">
+              <h3>Kalender Agenda Kegiatan</h3>
+              <div class="calendar-nav">
+                <button type="button" id="btn-prev-month" class="btn btn-secondary" style="padding: 6px 12px;">&laquo; Sebelumnya</button>
+                <span id="calendar-month-year" style="font-weight: 700; min-width: 150px; text-align: center;">Desember 2026</span>
+                <button type="button" id="btn-next-month" class="btn btn-secondary" style="padding: 6px 12px;">Berikutnya &raquo;</button>
+              </div>
+            </div>
+            <div class="calendar-grid" id="calendar-grid">
+              <div class="calendar-day-name">Min</div>
+              <div class="calendar-day-name">Sen</div>
+              <div class="calendar-day-name">Sel</div>
+              <div class="calendar-day-name">Rab</div>
+              <div class="calendar-day-name">Kam</div>
+              <div class="calendar-day-name">Jum</div>
+              <div class="calendar-day-name">Sab</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 style="margin-top: 0;">Agenda Kegiatan Terdekat</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama Kegiatan</th>
+                  <th>Tanggal &amp; Waktu</th>
+                  <th>Lokasi &amp; PIC</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-dashboard-kegiatan">
+                <tr><td colspan="4" class="empty-row">Memuat data agenda...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 2: ANGGOTA (Pengurus/Admin) -->
+        <section id="page-anggota" class="page-content">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Data Anggota</h1>
+              <span class="page-subtitle">Kelola informasi anggota organisasi.</span>
+            </div>
+            <label for="toggle-modal-anggota" class="btn btn-primary pengurus-only">+ Tambah Anggota Baru</label>
+          </div>
+          <div class="panel">
+            <table>
+              <thead>
+                <tr>
+                  <th>NIM</th>
+                  <th>Nama Lengkap</th>
+                  <th>Jabatan</th>
+                  <th style="width: 160px;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-anggota">
+                <tr><td colspan="4" class="empty-row">Memuat data anggota...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 3: KEGIATAN -->
+        <section id="page-kegiatan" class="page-content">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Agenda Kegiatan</h1>
+              <span class="page-subtitle" id="kegiatan-subtitle">Kelola jadwal, kategori, PIC, dan status kegiatan.</span>
+            </div>
+            <div class="pengurus-only" style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <label for="toggle-modal-kategori" class="btn btn-secondary">Kelola Kategori</label>
+              <label for="toggle-modal-kegiatan" class="btn btn-primary">+ Buat Kegiatan Baru</label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="filter-bar">
+              <input type="text" id="search-kegiatan" placeholder="Cari nama, kategori, PIC, lokasi...">
+              <select id="filter-status-kegiatan">
+                <option value="">Semua Status</option>
+                <option value="Direncanakan">Direncanakan</option>
+                <option value="Berlangsung">Berlangsung</option>
+                <option value="Selesai">Selesai</option><option value="Batal">Batal</option>
+              </select>
+              <input type="date" id="filter-tanggal-kegiatan" title="Cari berdasarkan tanggal" aria-label="Cari berdasarkan tanggal">
+              <button type="button" id="btn-reset-filter" class="btn btn-secondary">Reset</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama &amp; Kategori</th>
+                  <th>Jadwal Pelaksanaan</th>
+                  <th>Lokasi &amp; PIC</th>
+                  <th>Status</th>
+                  <th style="width: 185px;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-kegiatan">
+                <tr><td colspan="5" class="empty-row">Memuat data kegiatan...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 4: PESERTA KEGIATAN -->
+        <section id="page-peserta" class="page-content">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Peserta Kegiatan</h1>
+              <span class="page-subtitle" id="peserta-subtitle">Kelola pendaftaran mahasiswa dan centang status kehadiran peserta.</span>
+            </div>
+            <label for="toggle-modal-peserta" id="btn-tambah-peserta" class="btn btn-primary">+ Daftarkan Peserta</label>
+          </div>
+
+          <div class="panel">
+            <div class="filter-bar">
+              <select id="filter-peserta-kegiatan">
+                <option value="">Semua Agenda Kegiatan</option>
+              </select>
+              <input type="text" id="search-peserta" placeholder="Cari NIM atau nama peserta...">
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>NIM</th>
+                  <th>Nama Peserta</th>
+                  <th>Program Studi</th>
+                  <th>Agenda Kegiatan</th>
+                  <th style="width: 155px;">Kehadiran</th>
+                  <th style="width: 150px;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-peserta">
+                <tr><td colspan="6" class="empty-row">Memuat data peserta...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 5: LAPORAN & REKAPITULASI (Pengurus/Admin) -->
+        <section id="page-laporan" class="page-content">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Laporan &amp; Rekapitulasi</h1>
+              <span class="page-subtitle" id="laporan-subtitle">Statistik pelaksanaan agenda kegiatan dan tingkat kehadiran peserta.</span>
+            </div>
+            <button type="button" id="btn-print-laporan" class="btn btn-primary no-print pengurus-only">Cetak Laporan</button>
+          </div>
+
+          <div class="filter-bar no-print">
+            <label for="filter-periode-laporan">Periode</label>
+            <select id="filter-periode-laporan">
+              <option value="">Semua Periode</option>
+            </select>
+          </div>
+
+          <div class="card-row rekap-row">
+            <div class="card card-kegiatan">
+              <span class="card-title">Jumlah Kegiatan</span>
+              <span class="card-value" id="rekap-kegiatan">0</span>
+            </div>
+            <div class="card card-peserta">
+              <span class="card-title">Jumlah Peserta Terdaftar</span>
+              <span class="card-value" id="rekap-peserta">0</span>
+            </div>
+            <div class="card card-anggota">
+              <span class="card-title">Jumlah Peserta Hadir</span>
+              <span class="card-value" id="rekap-hadir">0</span>
+            </div>
+          </div>
+
+          <div class="chart-grid">
+            <div class="chart-container">
+              <h4>Statistik Status Agenda Kegiatan</h4>
+              <div class="chart-wrapper" id="chart-status-kegiatan"></div>
+            </div>
+            <div class="chart-container">
+              <h4>Statistik Kehadiran Peserta</h4>
+              <div class="chart-wrapper" id="chart-status-peserta"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 style="margin-top: 0;">Rekapitulasi Peserta per Agenda Kegiatan</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama Kegiatan</th>
+                  <th>Tanggal</th>
+                  <th>PIC</th>
+                  <th>Status</th>
+                  <th>Terdaftar</th>
+                  <th>Hadir</th>
+                  <th>Persentase Hadir</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-laporan">
+                <tr><td colspan="7" class="empty-row">Memuat rekapitulasi laporan...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL 1: TAMBAH ANGGOTA -->
+  <div class="modal-overlay modal-anggota">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <div><h2>Form Profil Anggota</h2><p>Masukkan kelengkapan data identitas anggota baru.</p></div>
+        <label for="toggle-modal-anggota" class="close-btn">&times;</label>
+      </div>
+      <form id="form-anggota">
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label for="anggota-nim">NIM</label>
+          <input type="text" id="anggota-nim" required placeholder="Contoh: 3312611105">
+        </div>
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label for="anggota-nama">Nama Lengkap</label>
+          <input type="text" id="anggota-nama" required placeholder="Nama lengkap sesuai KTM">
+        </div>
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label for="anggota-jabatan">Jabatan</label>
+          <select id="anggota-jabatan">
+            <option value="Ketua">Ketua</option>
+            <option value="Wakil Ketua">Wakil Ketua</option>
+            <option value="Sekretaris">Sekretaris</option>
+            <option value="Bendahara">Bendahara</option>
+            <option value="Koordinator Divisi">Koordinator Divisi</option>
+            <option value="Anggota Aktif">Anggota Aktif</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <label for="toggle-modal-anggota" class="btn btn-secondary">Batal</label>
+          <button type="submit" class="btn btn-primary">Simpan Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: EDIT ANGGOTA -->
+  <div class="modal-overlay modal-edit-anggota">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <div><h2>Edit Profil Anggota</h2><p>Perbarui data identitas atau jabatan anggota.</p></div>
+        <label for="toggle-modal-edit-anggota" class="close-btn">&times;</label>
+      </div>
+      <form id="form-edit-anggota">
+        <input type="hidden" id="edit-anggota-id">
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label for="edit-anggota-nim">NIM</label>
+          <input type="text" id="edit-anggota-nim" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label for="edit-anggota-nama">Nama Lengkap</label>
+          <input type="text" id="edit-anggota-nama" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label for="edit-anggota-jabatan">Jabatan</label>
+          <select id="edit-anggota-jabatan">
+            <option value="Ketua">Ketua</option>
+            <option value="Wakil Ketua">Wakil Ketua</option>
+            <option value="Sekretaris">Sekretaris</option>
+            <option value="Bendahara">Bendahara</option>
+            <option value="Koordinator Divisi">Koordinator Divisi</option>
+            <option value="Anggota Aktif">Anggota Aktif</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <label for="toggle-modal-edit-anggota" class="btn btn-secondary">Batal</label>
+          <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: KELOLA & TAMBAH KATEGORI -->
+  <div class="modal-overlay modal-kategori">
+    <div class="modal-content" style="max-width: 620px;">
+      <div class="modal-header">
+        <div><h2>Manajemen Kategori Kegiatan</h2><p>Tambah, ubah, atau hapus kategori pengelompokan agenda.</p></div>
+        <label for="toggle-modal-kategori" class="close-btn">&times;</label>
+      </div>
+      <form id="form-kategori" style="margin-bottom: 20px;">
+        <div class="form-grid" style="margin-bottom: 12px;">
+          <div class="form-group">
+            <label for="kategori-nama">Nama Kategori Baru</label>
+            <input type="text" id="kategori-nama" required placeholder="Misal: Seminar">
+          </div>
+          <div class="form-group">
+            <label for="kategori-keterangan">Keterangan Singkat</label>
+            <input type="text" id="kategori-keterangan" placeholder="Deskripsi kategori...">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">+ Tambah Kategori</button>
+      </form>
+      <table>
+        <thead>
+          <tr>
+            <th>Nama Kategori</th>
+            <th>Keterangan</th>
+            <th style="width: 150px;">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-kategori">
+          <tr><td colspan="3" class="empty-row">Memuat kategori...</td></tr>
+        </tbody>
+      </table>
+      <div class="modal-footer">
+        <label for="toggle-modal-kategori" class="btn btn-secondary">Tutup</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: EDIT KATEGORI -->
+  <div class="modal-overlay modal-edit-kategori">
+    <div class="modal-content" style="max-width: 480px;">
+      <div class="modal-header">
+        <div><h2>Edit Kategori Kegiatan</h2><p>Ubah nama atau keterangan kategori.</p></div>
+        <label for="toggle-modal-edit-kategori" class="close-btn">&times;</label>
+      </div>
+      <form id="form-edit-kategori">
+        <input type="hidden" id="edit-kategori-id">
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label for="edit-kategori-nama">Nama Kategori</label>
+          <input type="text" id="edit-kategori-nama" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label for="edit-kategori-keterangan">Keterangan</label>
+          <input type="text" id="edit-kategori-keterangan">
+        </div>
+        <div class="modal-footer">
+          <label for="toggle-modal-edit-kategori" class="btn btn-secondary">Batal</label>
+          <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 5: TAMBAH KEGIATAN -->
+  <div class="modal-overlay modal-kegiatan">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div><h2>Formulir Agenda Kegiatan</h2><p>Isi rincian kegiatan secara lengkap.</p></div>
+        <label for="toggle-modal-kegiatan" class="close-btn">&times;</label>
+      </div>
+      <form id="form-kegiatan">
+        <div class="form-grid">
+          <div class="form-group full-width"><label for="kegiatan-nama">Nama Kegiatan</label><input type="text" id="kegiatan-nama" required placeholder="Misal: Rapat Kerja Tahun 2026"></div>
+          <div class="form-group"><label for="kegiatan-tanggal">Tanggal Pelaksanaan</label><input type="date" id="kegiatan-tanggal" required></div>
+          <div class="form-group"><label for="kegiatan-jam">Jam Pelaksanaan</label><input type="time" id="kegiatan-jam" required></div>
+          <div class="form-group"><label for="kegiatan-kategori">Kategori</label><select id="kegiatan-kategori"></select></div>
+          <div class="form-group"><label for="kegiatan-pic">PIC</label><select id="kegiatan-pic"></select></div>
+          <div class="form-group"><label for="kegiatan-lokasi">Lokasi / Ruangan</label><input type="text" id="kegiatan-lokasi" required placeholder="Misal: Ruang GU 702"></div>
+          <div class="form-group"><label for="kegiatan-status">Status Kegiatan</label><select id="kegiatan-status"><option value="Direncanakan">Direncanakan</option><option value="Berlangsung">Berlangsung</option><option value="Selesai">Selesai</option><option value="Batal">Batal</option></select></div>
+          <div class="form-group full-width"><label for="kegiatan-deskripsi">Deskripsi Singkat</label><textarea id="kegiatan-deskripsi" rows="3" placeholder="Keterangan tambahan..."></textarea></div>
+        </div>
+        <div class="modal-footer">
+          <label for="toggle-modal-kegiatan" class="btn btn-secondary">Batal</label>
+          <button type="submit" class="btn btn-primary">Simpan Agenda</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 6: EDIT KEGIATAN -->
+  <div class="modal-overlay modal-edit-kegiatan">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div><h2>Edit Agenda Kegiatan</h2><p>Perbarui jadwal, PIC, lokasi, atau status kegiatan.</p></div>
+        <label for="toggle-modal-edit-kegiatan" class="close-btn">&times;</label>
+      </div>
+      <form id="form-edit-kegiatan">
+        <input type="hidden" id="edit-kegiatan-id">
+        <div class="form-grid">
+          <div class="form-group full-width"><label for="edit-kegiatan-nama">Nama Kegiatan</label><input type="text" id="edit-kegiatan-nama" required></div>
+          <div class="form-group"><label for="edit-kegiatan-tanggal">Tanggal Pelaksanaan</label><input type="date" id="edit-kegiatan-tanggal" required></div>
+          <div class="form-group"><label for="edit-kegiatan-jam">Jam Pelaksanaan</label><input type="time" id="edit-kegiatan-jam" required></div>
+          <div class="form-group"><label for="edit-kegiatan-kategori">Kategori</label><select id="edit-kegiatan-kategori"></select></div>
+          <div class="form-group"><label for="edit-kegiatan-pic">PIC</label><select id="edit-kegiatan-pic"></select></div>
+          <div class="form-group"><label for="edit-kegiatan-lokasi">Lokasi / Ruangan</label><input type="text" id="edit-kegiatan-lokasi" required></div>
+          <div class="form-group"><label for="edit-kegiatan-status">Status Kegiatan</label><select id="edit-kegiatan-status"><option value="Direncanakan">Direncanakan</option><option value="Berlangsung">Berlangsung</option><option value="Selesai">Selesai</option><option value="Batal">Batal</option></select></div>
+          <div class="form-group full-width"><label for="edit-kegiatan-deskripsi">Deskripsi Singkat</label><textarea id="edit-kegiatan-deskripsi" rows="3"></textarea></div>
+        </div>
+        <div class="modal-footer">
+          <label for="toggle-modal-edit-kegiatan" class="btn btn-secondary">Batal</label>
+          <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 7: TAMBAH / DAFTAR PESERTA -->
+  <div class="modal-overlay modal-peserta">
+    <div class="modal-content" style="max-width: 540px;">
+      <div class="modal-header">
+        <div><h2 id="peserta-modal-title">Pendaftaran Peserta Kegiatan</h2><p id="peserta-modal-desc">Daftarkan peserta ke salah satu agenda kegiatan.</p></div>
+        <label for="toggle-modal-peserta" class="close-btn">&times;</label>
+      </div>
+      <form id="form-peserta">
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label for="peserta-kegiatan">Pilih Agenda Kegiatan</label>
+          <select id="peserta-kegiatan" required></select>
+        </div>
+        <div class="form-grid" style="margin-bottom: 15px;">
+          <div class="form-group">
+            <label for="peserta-nim">NIM</label>
+            <input type="text" id="peserta-nim" required placeholder="Contoh: 3312611105">
+          </div>
+          <div class="form-group">
+            <label for="peserta-status">Status Kehadiran</label>
+            <select id="peserta-status">
+              <option value="Terdaftar">Terdaftar (Belum diisi)</option>
+              <option value="Hadir">Hadir</option>
+              <option value="Tidak Hadir">Tidak Hadir</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label for="peserta-nama">Nama Lengkap Peserta</label>
+          <input type="text" id="peserta-nama" required placeholder="Nama lengkap mahasiswa">
+        </div>
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label for="peserta-prodi">Program Studi</label>
+          <input type="text" id="peserta-prodi" required placeholder="Contoh: D3 Teknik Informatika">
+        </div>
+        <div class="modal-footer">
+          <label for="toggle-modal-peserta" class="btn btn-secondary">Batal</label>
+          <button type="submit" id="btn-submit-peserta" class="btn btn-primary">Simpan Peserta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 8: EDIT PESERTA (Pengurus/Admin) -->
+  <div class="modal-overlay modal-edit-peserta">
+    <div class="modal-content" style="max-width: 540px;">
+      <div class="modal-header">
+        <div><h2>Edit Data &amp; Kehadiran Peserta</h2><p>Ubah data peserta atau perbarui status presensi.</p></div>
+        <label for="toggle-modal-edit-peserta" class="close-btn">&times;</label>
+      </div>
+      <form id="form-edit-peserta">
+        <input type="hidden" id="edit-peserta-id">
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label for="edit-peserta-kegiatan">Agenda Kegiatan</label>
+          <select id="edit-peserta-kegiatan" required></select>
+        </div>
+        <div class="form-grid" style="margin-bottom: 15px;">
+          <div class="form-group">
+            <label for="edit-peserta-nim">NIM</label>
+            <input type="text" id="edit-peserta-nim" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-peserta-status">Status Kehadiran</label>
+            <select id="edit-peserta-status">
+              <option value="Terdaftar">Terdaftar (Belum diisi)</option>
+              <option value="Hadir">Hadir</option>
+              <option value="Tidak Hadir">Tidak Hadir</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label for="edit-peserta-nama">Nama Lengkap Peserta</label>
+          <input type="text" id="edit-peserta-nama" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label for="edit-peserta-prodi">Program Studi</label>
+          <input type="text" id="edit-peserta-prodi" required>
+        </div>
+        <div class="modal-footer">
+          <label for="toggle-modal-edit-peserta" class="btn btn-secondary">Batal</label>
+          <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFIKASI -->
+  <div id="toast-container" class="toast-container no-print"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
